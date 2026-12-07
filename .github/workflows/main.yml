@@ -9,11 +9,16 @@ jobs:
       - uses: actions/checkout@v7
       - name: Validate HTML
         run: |
-          curl -s -H "Content-Type: text/html; charset=utf-8" \
+          curl -s -L -A "Mozilla/5.0" \
+            -H "Content-Type: text/html; charset=utf-8" \
             --data-binary @room_planning.html \
-            "https://validator.nu/?out=json" > html_result.json
+            "https://validator.w3.org/nu/?out=json" > html_result.json
           cat html_result.json
-          if grep -q '"type":"error"' html_result.json; then
+          if ! grep -q '"messages"' html_result.json; then
+            echo "Keine gültige Antwort vom Validator erhalten!"
+            exit 1
+          fi
+          if grep -Eq '"type"[[:space:]]*:[[:space:]]*"error"' html_result.json; then
             echo "HTML-Fehler gefunden!"
             exit 1
           fi
